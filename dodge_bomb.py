@@ -52,6 +52,26 @@ def game_over(screen: pg.Surface) -> None:
     
     pg.time.wait(5000)
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    移動方向に回転・反転させたこうかとん
+    """
+    kk_img0 = pg.image.load("fig/3.png")
+    kk_img_flip = pg.transform.flip(kk_img0, True, False)
+    
+    kk_dict = {
+        (0, 0):   pg.transform.rotozoom(kk_img0, 0, 0.9),    # 静止
+        (-5, 0):  pg.transform.rotozoom(kk_img0, 0, 0.9),    # 左
+        (-5, -5): pg.transform.rotozoom(kk_img0, -45, 0.9),  # 左上
+        (0, -5):  pg.transform.rotozoom(kk_img0, 270, 0.9),  # 上
+        (+5, -5): pg.transform.rotozoom(kk_img_flip, 45, 0.9),# 右上
+        (+5, 0):  pg.transform.rotozoom(kk_img_flip, 0, 0.9), # 右
+        (+5, +5): pg.transform.rotozoom(kk_img_flip, -45, 0.9),# 右下
+        (0, +5):  pg.transform.rotozoom(kk_img0, 90, 0.9),   # 下
+        (-5, +5): pg.transform.rotozoom(kk_img0, 45, 0.9),   # 左下
+    }
+    return kk_dict
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -67,14 +87,20 @@ def main():
     bb_rct.centery = random.randint(0, HEIGHT)
     bb_img.set_colorkey((0, 0, 0))
     vx, vy = +5, +5
+#演習2
+    kk_imgs = get_kk_imgs()
+    kk_img = kk_imgs[(0, 0)]
+    kk_rct = kk_img.get_rect(center=kk_rct.center)
+    kk_rct.center = 300, 200
 
     clock = pg.time.Clock()
     tmr = 0
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
-            
+    #演習1 
         if kk_rct.colliderect(bb_rct):
             game_over(screen)
             return
@@ -90,6 +116,7 @@ def main():
             if key_lst[key]: 
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
+        kk_img = kk_imgs[tuple(sum_mv)]
         kk_rct.move_ip(sum_mv)
 
         if check_bound(kk_rct) != (True, True):
