@@ -6,10 +6,10 @@ import pygame as pg
 
 WIDTH, HEIGHT = 1100, 650
 DELTA = {
-         pg.K_w: (0, -5),
-         pg.K_s: (0, +5),
-         pg.K_a: (-5, 0),
-         pg.K_d: (+5, 0)
+         pg.K_UP: (0, -5), pg.K_w: (0, -5),
+         pg.K_DOWN: (0, +5), pg.K_s: (0, +5),
+         pg.K_LEFT: (-5, 0), pg.K_a: (-5, 0),
+         pg.K_RIGHT: (+5, 0), pg.K_d: (+5, 0)
 }
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +26,31 @@ def check_bound(rect: pg.Rect) -> tuple[bool, bool]:
     if rect.top < 0 or HEIGHT < rect.bottom:
         tate = False
     return yoko, tate
+
+def game_over(screen: pg.Surface) -> None:
+    """
+    GameOver画面の作成
+    """
+    back_img = pg.Surface((WIDTH, HEIGHT))
+    back_img.set_alpha(200)
+    back_img.fill((0, 0, 0))
+    
+    font = pg.font.Font(None, 100)
+    txt = font.render("Game Over ", True, (255, 255, 255))
+    txt_rect = txt.get_rect(center=(WIDTH//2, HEIGHT//2))
+
+    kk_img = pg.image.load("fig/8.png")
+    kk_rect_r = kk_img.get_rect(center=(WIDTH//2 + 250, HEIGHT//2))
+    kk_rect_l = kk_img.get_rect(center=(WIDTH//2 - 250, HEIGHT//2))
+
+    back_img.blit(txt, txt_rect)
+    back_img.blit(kk_img, kk_rect_r)
+    back_img.blit(kk_img, kk_rect_l)
+
+    screen.blit(back_img, [0, 0])
+    pg.display.update()
+    
+    pg.time.wait(5000)
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -51,6 +76,10 @@ def main():
                 return
             
         if kk_rct.colliderect(bb_rct):
+            game_over(screen)
+            return
+                   
+        if kk_rct.colliderect(bb_rct):
             return
         
         screen.blit(bg_img, [0, 0]) 
@@ -62,6 +91,7 @@ def main():
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
         kk_rct.move_ip(sum_mv)
+
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
 
