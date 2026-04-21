@@ -101,13 +101,14 @@ def main():
     bb_rct.centery = random.randint(0, HEIGHT)
     bb_img.set_colorkey((0, 0, 0))
     vx, vy = +5, +5
-#演習3
+#演習3: 飛ぶ方向に従ってこうかとん画像を切り替える
     kk_imgs = get_kk_imgs()
     kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect(center=kk_rct.center)
     kk_rct.center = 300, 200
 
-#演習2
+#演習2: 時間とともに爆弾が拡大，加速する
+
     bb_imgs, bb_accs = init_bb_imgs()
     vx, vy = +5, +5
     bb_img = bb_imgs[0]
@@ -121,7 +122,7 @@ def main():
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
-    #演習1 
+    #演習1: ゲームオーバー画面
         if kk_rct.colliderect(bb_rct):
             game_over(screen)
             return
@@ -137,10 +138,10 @@ def main():
             if key_lst[key]: 
                 sum_mv[0] += mv[0]
                 sum_mv[1] += mv[1]
-        kk_img = kk_imgs[tuple(sum_mv)] #演習3
+        kk_img = kk_imgs[tuple(sum_mv)] #演習3: 飛ぶ方向に従ってこうかとん画像を切り替える
         kk_rct.move_ip(sum_mv)
 
-    #演習2
+    #演習2: 時間とともに爆弾が拡大，加速する
         avx = vx * bb_accs[min(tmr // 500, 9)] 
         avy = vy * bb_accs[min(tmr // 500, 9)]
         bb_img = bb_imgs[min(tmr // 500, 9)]
